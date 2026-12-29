@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="es-MX">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mamado Barber MX · Agenda</title>
+<style>
+*{box-sizing:border-box}
+:root{--gold:#c9ac70;color-scheme:dark}
+body{margin:0;background:#141516;color:#faf9f3;font:16px Arial,sans-serif}
+header,main,.hero{padding-inline:max(6vw,(100vw - 1180px)/2)}
+header,nav,a,.row,.line{display:flex;align-items:center;justify-content:space-between}
+header{height:76px;background:#090a09;border-bottom:1px solid #333}
+a{color:inherit;text-decoration:none;gap:10px;font-size:14px}
+a:hover,em,.active{color:var(--gold)}
+svg{height:24px;width:24px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.brand,h1,h2{font-family:Impact,'Arial Narrow',sans-serif;font-weight:900;text-transform:uppercase}
+.brand{font-size:25px;font-style:italic;letter-spacing:-.6px}
+.brand b{color:#101110;background:var(--gold);padding:4px 10px;transform:skew(-10deg)}
+.hero{background:linear-gradient(90deg,#060706 1%,transparent 72%),url(portada.png) center 44%/cover;min-height:360px;height:43vh;max-height:520px;display:flex;align-items:center;border-bottom:1px solid #333}
+small,nav,footer{font-size:12px;font-weight:bold;letter-spacing:1.7px;text-transform:uppercase}
+small{display:flex;align-items:center;gap:12px}
+small:before{content:'';width:34px;height:3px;background:var(--gold)}
+h1{font-size:clamp(76px,6.8vw,100px);line-height:.91;letter-spacing:-.025em;margin:22px 0 0;transform:skew(-8deg);padding-left:5px}
+em{font-style:normal}
+
+main{padding-block:34px}
+h2{font-size:34px;margin:0 0 18px}
+p,address{font:15px/1.5 Arial;color:#ccc;margin:8px 0}
+form{display:grid;grid-template-columns:1.3fr 1fr 1fr 1.15fr;gap:16px;align-items:end}
+label{display:grid;gap:10px;min-width:0;font-weight:bold;font-size:14px}
+select,input,button,textarea,.cta{box-sizing:border-box;min-width:0;width:100%;padding:14px;background:#24262b;color:#f2f0e9;border:1px solid #56585f;border-radius:7px;font:16px Arial;min-height:52px}
+button,.cta{cursor:pointer;font-weight:bold;background:var(--gold);color:#141516;border-color:transparent;justify-content:center}
+button:hover,.cta:hover{background:#e2c58a;color:black}
+:focus-visible{outline:3px solid #eed69e;outline-offset:3px}
+footer{border-top:1px solid #424244;margin-top:35px;padding-top:24px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+footer b{color:var(--gold)}
+dialog{width:min(440px,92vw);border:1px solid #56585f;border-radius:12px;background:#191a1d;padding:24px}
+dialog::backdrop{background:#000b}
+textarea{line-height:1.5;resize:vertical}
+#edit{background:none;color:white;margin-top:8px}
+@media(max-width:900px){form{grid-template-columns:1fr 1fr}}
+@media(max-width:650px){
+header{height:62px}.brand{font-size:18px}a span{display:none}
+.hero{min-height:275px;height:37vh;background-position:62% center;background-image:linear-gradient(90deg,#050505c9,transparent 100%),url(portada.png)}
+h1{font-size:10vw}small{font-size:10px}main{padding-block:24px}h2{font-size:28px}
+form{grid-template-columns:repeat(2,minmax(0,1fr));gap:15px 8px}label:first-child,form button{grid-column:1/-1}input{padding:8px;font-size:15px}
+}
+</style>
+<header><div class="brand"><b>MB</b> &nbsp;MB Barbershop</div><a href="https://www.instagram.com/mamado_barber_mx/" target="_blank" rel="noopener" aria-label="Instagram de Mamado Barber"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="6"/><circle cx="12" cy="12" r="5"/><circle cx="18" cy="6" r=".6"/></svg><span>@mamado_barber_mx ↗</span></a></header>
+<section class="hero"><div><small>Daniel Morales · Puebla</small><h1>Corte con<br><em>estilo propio</em></h1></div></section>
+<main>
+<h2>Agenda tu corte</h2>
+<form id="booking">
+<label>Servicio<select id="service"><option>Corte de cabello</option><option>Corte con diseño</option><option>Consultar otro servicio</option></select></label>
+<label>Fecha preferida<input id="day" type="date" required></label>
+<label>Hora preferida<input id="hour" type="time" required></label>
+<button>Revisar mensaje →</button>
+</form>
+<p>Horario habitual de 1 a 6 p. m. (Puebla). Puede variar los domingos y días festivos. Daniel te confirmará la disponibilidad y el precio por WhatsApp.</p>
+<footer><div><b>MB BARBERSHOP</b><address>Calle del Plomo y 35 Norte, colonia San Bernardo<br>Frente al Hotel Central, zona CAPU, Puebla</address></div>
+<div><b>CITAS POR WHATSAPP</b><p>222 517 4662</p></div></footer>
+</main>
+<dialog aria-labelledby="heading"><h2 id="heading">Tu solicitud</h2>
+<label>Mensaje para Daniel<textarea rows="6" id="message"></textarea></label>
+<p>Podrás enviarlo desde WhatsApp. La cita queda pendiente hasta que Daniel confirme.</p>
+<a class="cta" target="_blank" rel="noopener">Abrir WhatsApp ↗</a>
+<button id="edit">Cambiar datos</button></dialog>
+<script>
+const get=id=>document.getElementById(id)
+const day=get('day'),hour=get('hour'),message=get('message'),modal=document.querySelector('dialog')
+function now(){
+ const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'America/Mexico_City',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date())
+ const d=Object.fromEntries(parts.map(p=>[p.type,p.value]))
+ day.min=d.year+'-'+d.month+'-'+d.day
+ return day.min+'T'+d.hour+':'+d.minute
+}
+now()
+function update(){document.querySelector('.cta').href='https://wa.me/522225174662?text='+encodeURIComponent(message.value)}
+message.oninput=update
+day.oninput=hour.oninput=()=>hour.setCustomValidity('')
+get('booking').onsubmit=e=>{
+ e.preventDefault()
+ if(day.value+'T'+hour.value<=now()){
+ hour.setCustomValidity('Elige una fecha y hora futuras en Puebla.')
+ hour.reportValidity()
+ return
+ }
+ const extra=hour.value<'13:00'||hour.value>'18:00'
+ const request=get('service').selectedIndex===2?'quisiera consultar otro servicio':'me interesa un '+get('service').value.toLowerCase()
+ message.value='Hola, Daniel. '+request.charAt(0).toUpperCase()+request.slice(1)+'. ¿Tienes espacio el '+day.value.split('-').reverse().join('/')+' a las '+hour.value+' (hora de Puebla)? '+(extra?'Sé que es fuera del horario habitual. ¿Sería posible hacer una excepción? ':'')+'¿Me confirmas el precio? Gracias.'
+ update()
+ modal.showModal()
+}
+get('edit').onclick=()=>modal.close()
+</script>
+</html>
